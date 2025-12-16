@@ -1,0 +1,154 @@
+# =============================================================================
+# MegaParse (mp) Configuration File
+# =============================================================================
+# This file controls the behavior of the mp CLI tool.
+# Modify these settings to customize matching behavior and OpenAI prompts.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# OpenAI Configuration
+# -----------------------------------------------------------------------------
+openai:
+  # Model to use for matching (e.g., gpt-4o-mini, gpt-4o, gpt-4-turbo)
+  # gpt-4o-mini is faster and cheaper, gpt-4o is more accurate
+  model: "gpt-4o-mini"
+
+  # Temperature controls randomness (0 = deterministic, 1 = creative)
+  # Keep at 0 for consistent matching results
+  temperature: 0
+
+  # Maximum tokens for the response (keep low since we only need an index or "NONE")
+  max_tokens: 10
+
+# -----------------------------------------------------------------------------
+# Matching Configuration
+# -----------------------------------------------------------------------------
+matching:
+  # Minimum confidence threshold for OpenAI to consider a match (0-100)
+  # Higher values = stricter matching, fewer false positives
+  # Lower values = more lenient matching, may catch more edge cases
+  confidence_threshold: 70
+
+# -----------------------------------------------------------------------------
+# OpenAI Prompt Configuration
+# -----------------------------------------------------------------------------
+# The prompt is constructed from these parts to allow easy customization.
+# Variables available in templates:
+#   {dba} - The current DBA/business name being matched
+#   {school_list} - The formatted list of school names with indices
+#   {confidence_threshold} - The confidence threshold from matching config
+# -----------------------------------------------------------------------------
+prompt:
+  # Role/persona for the AI
+  role: |
+    You are an expert at matching business names across different data sources. Your task is to find the best matching school/business name for a given DBA (Doing Business As) name.
+
+  # How to present the business name to match
+  business_name_header: |
+    BUSINESS NAME TO MATCH:
+    "{dba}"
+
+  # How to present the list of possible matches
+  list_header: |
+    LIST OF POSSIBLE MATCHES (format: index: name):
+    {school_list}
+
+  # Instructions for how to perform the matching
+  # This is the core logic - customize to handle your specific data quirks
+  matching_instructions: |
+    MATCHING INSTRUCTIONS:
+    Use fuzzy matching and consider ALL of the following when determining a match:
+
+    1. **Abbreviations & Acronyms**:
+       - "St." = "Saint", "Mt." = "Mount", "Acad." = "Academy"
+       - "Elem." = "Elementary", "HS" = "High School", "MS" = "Middle School"
+       - "Univ." = "University", "Coll." = "College"
+       - "Intl." = "International", "Natl." = "National"
+       - "Prep" = "Preparatory", "Tech" = "Technical"
+
+    2. **Word Order Variations**:
+       - "Academy of Arts" vs "Arts Academy"
+       - "School of Excellence" vs "Excellence School"
+       - "First Baptist Church School" vs "School of First Baptist Church"
+
+    3. **Common Variations**:
+       - With/without "The" prefix
+       - With/without location suffixes (city, state, region)
+       - With/without legal suffixes (LLC, Inc, Corp, Ltd)
+       - Hyphenated vs non-hyphenated names
+       - "and" vs "&"
+
+    4. **Spelling Variations**:
+       - Minor typos or spelling differences
+       - "Center" vs "Centre", "Gray" vs "Grey"
+       - Missing or extra spaces
+       - Apostrophes present or missing ("St. Mary's" vs "St Marys")
+
+    5. **Partial Matches**:
+       - Core name matches even if one has additional descriptors
+       - "Lincoln Elementary" matching "Lincoln Elementary School"
+       - "Grace Christian" matching "Grace Christian Academy"
+
+    6. **Case Insensitivity**: Ignore uppercase/lowercase differences
+
+    7. **Number Formats**:
+       - "1st" vs "First", "2nd" vs "Second"
+       - Roman numerals vs Arabic numerals ("III" vs "3")
+
+  # Instructions for how to format the response
+  response_format: |
+    RESPONSE FORMAT:
+    - If you find a confident match ({confidence_threshold}%+ similarity), respond with ONLY the index number
+    - If there are multiple possible matches, choose the BEST one and respond with its index
+    - If there is NO reasonable match, respond with ONLY the word "NONE"
+
+    Your response (index number or NONE):
+
+# -----------------------------------------------------------------------------
+# Custom Abbreviations (for programmatic matching)
+# -----------------------------------------------------------------------------
+# Add domain-specific abbreviations here that the programmatic matcher should
+# expand before comparing names. Format: abbreviation: full_form
+# -----------------------------------------------------------------------------
+abbreviations:
+  "st": "saint"
+  "mt": "mount"
+  "acad": "academy"
+  "elem": "elementary"
+  "hs": "high school"
+  "ms": "middle school"
+  "univ": "university"
+  "coll": "college"
+  "intl": "international"
+  "natl": "national"
+  "prep": "preparatory"
+  "tech": "technical"
+  "chr": "christian"
+  "cath": "catholic"
+  "luth": "lutheran"
+  "bapt": "baptist"
+  "meth": "methodist"
+  "presb": "presbyterian"
+  "episc": "episcopal"
+
+# -----------------------------------------------------------------------------
+# Words to Remove During Normalization
+# -----------------------------------------------------------------------------
+# These words are stripped from names before comparison to improve matching.
+# Add common words that don't help distinguish between schools.
+# -----------------------------------------------------------------------------
+stopwords:
+  - "the"
+  - "a"
+  - "an"
+  - "of"
+  - "and"
+  - "&"
+  - "llc"
+  - "inc"
+  - "corp"
+  - "corporation"
+  - "ltd"
+  - "limited"
+  - "school"
+  - "schools"

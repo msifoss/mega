@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+vendor/
+venv/
+__pycache__/
+
+# Build outputs
+dist/
+build/
+*.exe
+*.dll
+*.so
+*.dylib
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+*.local
+
+# Logs
+*.log
+logs/
+
+# Coverage
+coverage/
+.nyc_output/
+
+# Python specific
+*.py[cod]
+*.egg
+*.egg-info/
+.eggs/
+pip-log.txt
+
+# Output files (may contain sensitive data)
+output/
+
+# Input files (may contain sensitive data)
+input/
